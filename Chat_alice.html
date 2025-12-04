@@ -168,8 +168,7 @@
   </style>
 </head>
 <body>
-
- <button class="nav-btn prev" onclick="history.back()">
+<button class="nav-btn prev" onclick="voltar()">
   &#10094;
 </button>
 
@@ -239,13 +238,17 @@
     });
   </script>
 
-  <script>
-window.onload = () => {
-    fetch("/iniciar")
-        .then(r => r.text())
-        .then(console.log);
-};
+ 
+<script>
+function voltar() {
+  if (document.referrer) {
+    history.back();
+  } else {
+    window.location.href = "Teladeseleção.html"; 
+  }
+}
 </script>
+
 
 
 </body>
