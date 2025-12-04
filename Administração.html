@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciar Horários</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+        h2 { margin-top: 30px; }
+        .voltar {
+            padding: 10px 20px;
+            background: #444;
+            color: #fff;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+        }
+        ul img {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-right: 10px;
+        }
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #eee;
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+        }
+        li button {
+    padding: 6px 12px;
+    background: #d9534f;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+li button:hover {
+    background: #c9302c;
+}
+
+    </style>
+</head>
+<body>
+
+<button class="voltar" onclick="window.location.href='index.html'">⬅ Voltar</button>
+
+
+
+
+<h1>Gerenciar imagens dos horários</h1>
+
+<input type="file" id="seletorImagem" accept="image/*" style="display:none;">
+
+<h2>Matutino</h2>
+<ul id="lista-matutino"></ul>
+<button onclick="adicionarImagem('matutino')">Adicionar imagem</button>
+
+<h2>Vespertino</h2>
+<ul id="lista-vespertino"></ul>
+<button onclick="adicionarImagem('vespertino')">Adicionar imagem</button>
+
+<h2>Noturno</h2>
+<ul id="lista-noturno"></ul>
+<button onclick="adicionarImagem('noturno')">Adicionar imagem</button>
+
+<script src="carrossel-data.js"></script>
+
+<script>
+/* mesmo JS de antes, só removendo o menu modal */
+function carregarDoLocalStorage() {
+    const salvo = localStorage.getItem("carrosseisData");
+    if (salvo) {
+        const dados = JSON.parse(salvo);
+        carrosseis.matutino.imagens = dados.matutino.imagens;
+        carrosseis.vespertino.imagens = dados.vespertino.imagens;
+        carrosseis.noturno.imagens = dados.noturno.imagens;
+    }
+}
+
+function salvarAlteracoes() {
+    localStorage.setItem("carrosseisData", JSON.stringify(carrosseis));
+}
+
+function atualizarListas() {
+    const ids = ["matutino", "vespertino", "noturno"];
+    ids.forEach(id => {
+        const ul = document.getElementById(`lista-${id}`);
+        ul.innerHTML = "";
+
+        carrosseis[id].imagens.forEach((src, index) => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+                <div style="display:flex; align-items:center;">
+                    <img src="${src}">
+                    <span>${src.startsWith("data:")
+                        ? "Imagem enviada"
+                        : src.split("/").pop()}</span>
+                </div>
+                <button onclick="removerImagem('${id}', ${index})">Remover</button>
+            `;
+            ul.appendChild(li);
+        });
+    });
+}
+
+function adicionarImagem(id) {
+    const input = document.getElementById("seletorImagem");
+
+    input.onchange = () => {
+        const file = input.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = e => {
+            carrosseis[id].imagens.push(e.target.result);
+            salvarAlteracoes();
+            atualizarListas();
+        };
+        reader.readAsDataURL(file);
+    };
+
+    input.click();
+}
+
+function removerImagem(id, index) {
+    if (carrosseis[id].imagens.length <= 1) {
+        alert("Não pode remover a última imagem");
+        return;
+    }
+
+    carrosseis[id].imagens.splice(index, 1);
+    salvarAlteracoes();
+    atualizarListas();
+}
+
+carregarDoLocalStorage();
+atualizarListas();
+</script>
+
+</body>
+</html>
